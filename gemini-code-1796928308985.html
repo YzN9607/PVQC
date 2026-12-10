@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PVQC 汽車專業英文單字發音與模擬測驗</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.5;
+    }
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    input, select, button {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 15px;
+    }
+    button {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+    }
+    .status {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .word-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .word-en { font-weight: 700; font-size: 16px; }
+    .word-zh { color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>PVQC 汽車專業英文單字發音與模擬測驗</h1>
+    <div class="toolbar">
+      <input id="searchInput" type="search" placeholder="搜尋英文單字或中文意思..." />
+      <select id="accentSelect">
+        <option value="en-US">美式發音 (en-US)</option>
+        <option value="en-GB">英式發音 (en-GB)</option>
+      </select>
+      <button id="resetBtn" type="button">重設搜尋</button>
+    </div>
+    <div id="statusText" class="status">顯示 0 / 共 0 筆</div>
+    <div id="wordList"></div>
+  </div>
+
+  <script>
+    // 將你的 1,044 筆單字放進此陣列，格式：{ id: 1, en: "alternator", zh: "交流發電機" }
+    const VOCAB_DATA = [
+      { id: 1, en: "alternator", zh: "交流發電機" },
+      { id: 2, en: "radiator", zh: "散熱器 / 水箱" },
+      { id: 3, en: "spark plug", zh: "火星塞" }
+    ];
+
+    const listEl = document.getElementById("wordList");
+    const statusEl = document.getElementById("statusText");
+    const searchEl = document.getElementById("searchInput");
+    const accentEl = document.getElementById("accentSelect");
+    const resetEl = document.getElementById("resetBtn");
+
+    function speakWord(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = accentEl.value;
+      utter.rate = 0.95;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function renderWords() {
+      const kw = searchEl.value.trim().toLowerCase();
+      const filtered = VOCAB_DATA.filter(item =>
+        item.en.toLowerCase().includes(kw) || item.zh.toLowerCase().includes(kw)
+      );
+
+      statusEl.textContent = `顯示 ${filtered.length} / 共 ${VOCAB_DATA.length} 筆`;
+      listEl.innerHTML = filtered.map(item => `
+        <div class="word-item">
+          <div>
+            <div class="word-en">${item.id}. ${item.en}</div>
+            <div class="word-zh">${item.zh}</div>
+          </div>
+          <button type="button" onclick="speakWord('${item.en.replace(/'/g, "\\'")}')">發音</button>
+        </div>
+      `).join("");
+    }
+
+    searchEl.addEventListener("input", renderWords);
+    resetEl.addEventListener("click", () => {
+      searchEl.value = "";
+      renderWords();
+    });
+
+    renderWords();
+  </script>
+</body>
+</html>
