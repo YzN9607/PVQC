@@ -2118,8 +2118,7 @@
         const lower = file.name.toLowerCase();
         if (lower.endsWith(".csv") || lower.endsWith(".txt")) {
           const text = await file.text();
-          const rows = text.split(/?
-/).map(line => line.includes("	") ? line.split("	") : line.split(","));
+          const rows = text.split(/\r?\n/).map(line => line.includes("\t") ? line.split("\t") : line.split(","));
           imported = imported.concat(parseRows(rows));
         } else if (lower.endsWith(".xlsx") || lower.endsWith(".xls")) {
           if (typeof XLSX === "undefined") { alert("瀏覽器目前無法載入 Excel 解析模組，請改匯入 .csv 檔案或直接使用內建單字庫。"); return; }
